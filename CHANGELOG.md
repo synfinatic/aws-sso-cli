@@ -3,6 +3,10 @@
 
 ## [Unreleased]
 
+### Bugs
+
+* Bump `go.opentelemetry.io/otel` to v1.47.0 to fix GO-2026-6974
+
 ## [v2.4.1] -- 2026-11-10
 
 ### Bugs
