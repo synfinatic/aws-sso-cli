@@ -101,6 +101,8 @@ Flags:
 * `--slotted` -- Load the IAM credentials into a unique slot using the ProfileName as the key
 
 You can provide `--profile` or `--arn` or (`--account` and `--role`) to specify the IAM role to load.
+If you give none of them, `$AWS_SSO_ROLE_ARN`, or `$AWS_SSO_ACCOUNT_ID` and `$AWS_SSO_ROLE_NAME`,
+are used instead.
 
 If you do not specify `--slotted`, the role will be loaded into the default URL path at `/`.  If you
 would like to load multiple roles, specify `--slotted` and the role will be loaded into `/slot/<profile name>`
