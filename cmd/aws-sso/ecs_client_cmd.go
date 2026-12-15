@@ -35,9 +35,9 @@ import (
 
 type EcsLoadCmd struct {
 	// AWS Params
-	Arn        string    `kong:"short='a',help='ARN of role to load',env='AWS_SSO_ROLE_ARN',predictor='arn'"`
-	AccountId  AccountID `kong:"name='account',short='A',help='AWS AccountID of role to load',env='AWS_SSO_ACCOUNT_ID',predictor='accountId',xor='account'"`
-	Role       string    `kong:"short='R',help='Name of AWS Role to load',env='AWS_SSO_ROLE_NAME',predictor='role',xor='role'"`
+	Arn        string    `kong:"short='a',help='ARN of role to load ($AWS_SSO_ROLE_ARN)',roleenv='AWS_SSO_ROLE_ARN',predictor='arn'"`
+	AccountId  AccountID `kong:"name='account',short='A',help='AWS AccountID of role to load ($AWS_SSO_ACCOUNT_ID)',roleenv='AWS_SSO_ACCOUNT_ID',predictor='accountId',xor='account'"`
+	Role       string    `kong:"short='R',help='Name of AWS Role to load ($AWS_SSO_ROLE_NAME)',roleenv='AWS_SSO_ROLE_NAME',predictor='role',xor='role'"`
 	Profile    string    `kong:"short='p',help='Name of AWS Profile to load',predictor='profile',xor='account,role'"`
 	STSRefresh bool      `kong:"help='Force refresh of STS Token Credentials'"`
 
