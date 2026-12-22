@@ -349,6 +349,7 @@ func parseArgsFrom(ctx *RunContext, args []string) sso.OverrideSettings {
 		vars,
 		kong.ExplicitGroups(groups),
 		kong.Bind(ctx),
+		kong.Resolvers(roleEnvResolver()),
 	)
 
 	p := predictor.NewPredictor(config.InsecureCacheFile(true), config.ConfigFile(true))
