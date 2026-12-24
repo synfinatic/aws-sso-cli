@@ -78,9 +78,7 @@ what to do with the resulting URL from the `console` command.
 Priority is given to:
 
 * `--prompt`
-* `--profile`
-* `--arn`
-* `--account` and `--role`
+* `--profile`, `--arn`, or `--account` and `--role` (mutually exclusive)
 * `$AWS_SSO_ROLE_ARN`, then `$AWS_SSO_ACCOUNT_ID` and `$AWS_SSO_ROLE_NAME`, but only when none
   of `--profile`, `--arn`, `--account` or `--role` is given on the command line
 * `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_SESSION_TOKEN` environment variables
@@ -204,9 +202,7 @@ Arguments: `[<command>] [<args> ...]`
 
 Priority is given to:
 
-* `--profile`
-* `--arn`
-* `--account` and `--role`
+* `--profile`, `--arn`, or `--account` and `--role` (mutually exclusive)
 * `$AWS_SSO_ROLE_ARN`, then `$AWS_SSO_ACCOUNT_ID` and `$AWS_SSO_ROLE_NAME`, but only when none
   of `--profile`, `--arn`, `--account` or `--role` is given on the command line
 * Prompt user interactively

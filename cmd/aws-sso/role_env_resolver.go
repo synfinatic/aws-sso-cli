@@ -28,15 +28,24 @@ import (
 // (--arn, --account, --role) when it isn't given on the command line.
 const roleEnvTag = "roleenv"
 
+// roleSelectTag marks every flag that selects a role.
+const roleSelectTag = "roleselect"
+
+const roleArnEnv = "AWS_SSO_ROLE_ARN"
+
 // roleEnvResolver fills --arn, --account and --role from $AWS_SSO_ROLE_ARN,
 // $AWS_SSO_ACCOUNT_ID and $AWS_SSO_ROLE_NAME, but only when none of them, nor
 // --profile, was given on the command line.  `eval` exports all three vars,
 // so with plain `env=` tags an inherited $AWS_SSO_ROLE_ARN would win over an
-// explicit --account and --role.
+// explicit --account and --role.  $AWS_SSO_ROLE_ARN wins over the other two,
+// because kong counts a filled flag as given when it checks `xor`.
 func roleEnvResolver() kong.Resolver {
 	return kong.ResolverFunc(func(kctx *kong.Context, _ *kong.Path, flag *kong.Flag) (any, error) {
 		envName := flag.Tag.Get(roleEnvTag)
 		if envName == "" || roleSelectedOnCommandLine(kctx) {
+			return nil, nil
+		}
+		if envName != roleArnEnv && os.Getenv(roleArnEnv) != "" {
 			return nil, nil
 		}
 		if value := os.Getenv(envName); value != "" {
@@ -51,7 +60,7 @@ func roleSelectedOnCommandLine(kctx *kong.Context) bool {
 		if path.Flag == nil || path.Resolved {
 			continue
 		}
-		if path.Flag.Tag.Get(roleEnvTag) != "" || path.Flag.Name == "profile" {
+		if path.Flag.Tag.Has(roleSelectTag) {
 			return true
 		}
 	}

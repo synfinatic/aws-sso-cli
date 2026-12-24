@@ -8,6 +8,8 @@
 * Bump `go.opentelemetry.io/otel` to v1.47.0 to fix GO-2026-6974
 * Fix `console`, `exec` and `ecs load` ignoring an explicit `--account` and `--role` when
   `$AWS_SSO_ROLE_ARN` is set (e.g. after `eval`) #1525
+* `console`, `exec` and `ecs load` now reject `--arn` together with `--account` or `--role`, and
+  `--profile` together with any of them, instead of ignoring some of the flags #1531
 
 ## [v2.4.1] -- 2026-11-10
 

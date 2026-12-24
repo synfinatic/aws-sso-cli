@@ -21,7 +21,9 @@ package main
 import (
 	"testing"
 
+	"github.com/alecthomas/kong"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func setEvalRoleEnv(t *testing.T) {
@@ -53,10 +55,19 @@ func TestRoleEnvResolver(t *testing.T) {
 		assert.Equal(t, "", cli.Console.Role)
 	})
 
-	t.Run("env fills all three when no role flag is given", func(t *testing.T) {
+	t.Run("env arn wins over env account and role when no role flag is given", func(t *testing.T) {
 		setEvalRoleEnv(t)
 		cli := parseTestArgs("console")
 		assert.Equal(t, "arn:aws:iam::111111111111:role/EnvRole", cli.Console.Arn)
+		assert.Equal(t, AccountID(0), cli.Console.AccountId)
+		assert.Equal(t, "", cli.Console.Role)
+	})
+
+	t.Run("env account and role are used without env arn", func(t *testing.T) {
+		setEvalRoleEnv(t)
+		t.Setenv("AWS_SSO_ROLE_ARN", "")
+		cli := parseTestArgs("console")
+		assert.Equal(t, "", cli.Console.Arn)
 		assert.Equal(t, AccountID(111111111111), cli.Console.AccountId)
 		assert.Equal(t, "EnvRole", cli.Console.Role)
 	})
@@ -75,4 +86,52 @@ func TestRoleEnvResolver(t *testing.T) {
 		assert.Equal(t, AccountID(0), cli.Tags.AccountId)
 		assert.Equal(t, "", cli.Tags.Role)
 	})
+}
+
+func TestRoleFlagsAreMutuallyExclusive(t *testing.T) {
+	const arn = "arn:aws:iam::333333333333:role/ArnRole"
+
+	parse := func(t *testing.T, args ...string) error {
+		var cli struct {
+			Console ConsoleCmd `kong:"cmd"`
+			Exec    ExecCmd    `kong:"cmd"`
+			Load    EcsLoadCmd `kong:"cmd"`
+		}
+		parser, err := kong.New(&cli, kong.Bind(&RunContext{}), kong.Resolvers(roleEnvResolver()))
+		require.NoError(t, err)
+		_, err = parser.Parse(args)
+		return err
+	}
+
+	for _, cmd := range []string{"console", "exec", "load"} {
+		t.Run(cmd, func(t *testing.T) {
+			setEvalRoleEnv(t)
+			assert.NoError(t, parse(t, cmd))
+			assert.NoError(t, parse(t, cmd, "--account", "222222222222", "--role", "FlagRole"))
+
+			assert.ErrorContains(t, parse(t, cmd, "--arn", arn, "--account", "222222222222", "--role", "FlagRole"),
+				"--arn and --account can't be used together")
+			assert.ErrorContains(t, parse(t, cmd, "--arn", arn, "--role", "FlagRole"),
+				"--arn and --role can't be used together")
+			assert.ErrorContains(t, parse(t, cmd, "--profile", "MyProfile", "--arn", arn),
+				"--arn and --profile can't be used together")
+			assert.ErrorContains(t, parse(t, cmd, "--profile", "MyProfile", "--account", "222222222222"),
+				"--account and --profile can't be used together")
+			assert.ErrorContains(t, parse(t, cmd, "--profile", "MyProfile", "--role", "FlagRole"),
+				"--role and --profile can't be used together")
+		})
+	}
+}
+
+func TestRoleEnvResolverOnlyChecksTaggedFlags(t *testing.T) {
+	setEvalRoleEnv(t)
+	var cli struct {
+		Arn     string `kong:"roleenv='AWS_SSO_ROLE_ARN',roleselect"`
+		Profile string
+	}
+	parser, err := kong.New(&cli, kong.Resolvers(roleEnvResolver()))
+	require.NoError(t, err)
+	_, err = parser.Parse([]string{"--profile", "Other"})
+	require.NoError(t, err)
+	assert.Equal(t, "arn:aws:iam::111111111111:role/EnvRole", cli.Arn)
 }
