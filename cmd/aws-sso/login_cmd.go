@@ -24,15 +24,11 @@ import (
 )
 
 type LoginCmd struct {
+	authSkip
+
 	UrlAction string `kong:"short='u',help='How to handle URLs [clip|exec|open|print|printurl|granted-containers|open-url-in-container|ansi-osc52] (default: open)',predictor='urlAction'"`
 	Threads   int    `kong:"help='Override number of threads for talking to AWS',default=${DEFAULT_THREADS}"`
 	Force     bool   `kong:"short='f',help='End the current SSO session and start a new one, resetting the session duration'"`
-}
-
-// AfterApply determines if SSO auth token is required
-func (l LoginCmd) AfterApply(runCtx *RunContext) error {
-	runCtx.Auth = AUTH_SKIP
-	return nil
 }
 
 func (cc *LoginCmd) Run(ctx *RunContext) error {

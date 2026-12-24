@@ -34,16 +34,12 @@ credential_process = {{ $profile.BinaryPath }} -u {{ $profile.Open }} -S "{{ $pr
 )
 
 type SetupProfilesCmd struct {
+	authRequired
+
 	Diff      bool   `kong:"help='Print a diff of changes to the config file instead of modifying it',xor='action'"`
 	Force     bool   `kong:"help='Write a new config file without prompting'"`
 	Print     bool   `kong:"help='Print profile entries instead of modifying config file',xor='action'"`
 	AwsConfig string `kong:"help='Path to AWS config file',env='AWS_CONFIG_FILE',default='~/.aws/config'"`
-}
-
-// AfterApply determines if SSO auth token is required
-func (s SetupProfilesCmd) AfterApply(runCtx *RunContext) error {
-	runCtx.Auth = AUTH_REQUIRED
-	return nil
 }
 
 func (cc *SetupProfilesCmd) Run(ctx *RunContext) error {

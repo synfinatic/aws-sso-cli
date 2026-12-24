@@ -25,18 +25,13 @@ import (
 )
 
 type CompleteCmd struct {
+	authNoConfig
+
 	Source      bool   `kong:"help='Print out completions for sourcing in the active shell',xor='action'"`
 	Install     bool   `kong:"short='I',help='Install shell completions',xor='action'"`
 	Uninstall   bool   `kong:"short='U',help='Uninstall shell completions',xor='action'"`
 	Shell       string `kong:"help='Override detected shell'"`
 	ShellScript string `kong:"help='Override file to (un)install shell completions'"`
-}
-
-// AfterApply determines if SSO auth token is required
-func (c CompleteCmd) AfterApply(runCtx *RunContext) error {
-	// completions doesn't require any config
-	runCtx.Auth = AUTH_NO_CONFIG
-	return nil
 }
 
 func (cc *CompleteCmd) Run(ctx *RunContext) error {

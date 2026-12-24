@@ -43,6 +43,8 @@ import (
 )
 
 type ConsoleCmd struct {
+	authRequired
+
 	// Console actually should honor the --region flag
 	Duration   int32  `kong:"short='d',help='AWS Session duration in minutes (default 60)'"` // default stored in DEFAULT_CONFIG
 	Prompt     bool   `kong:"short='P',help='Force interactive prompt to select role'"`
@@ -59,12 +61,6 @@ type ConsoleCmd struct {
 	SecretAccessKey string `kong:"env='AWS_SECRET_ACCESS_KEY',hidden"`
 	SessionToken    string `kong:"env='AWS_SESSION_TOKEN',hidden"` // nolint:gosec
 	AwsProfile      string `kong:"env='AWS_PROFILE',hidden"`
-}
-
-// AfterApply determines if SSO auth token is required
-func (c ConsoleCmd) AfterApply(runCtx *RunContext) error {
-	runCtx.Auth = AUTH_REQUIRED
-	return nil
 }
 
 func (cc *ConsoleCmd) Run(ctx *RunContext) error {

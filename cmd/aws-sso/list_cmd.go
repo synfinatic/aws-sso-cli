@@ -33,18 +33,14 @@ import (
 )
 
 type ListCmd struct {
+	authSkip
+
 	ListFields bool     `kong:"short='f',help='List available fields',xor='listfields'"`
 	CSV        bool     `kong:"help='Generate CSV instead of a table',xor='listfields'"`
 	Prefix     string   `kong:"short='P',help='Filter based on the <FieldName>=<Prefix>'"`
 	Fields     []string `kong:"optional,arg,help='Fields to display',env='AWS_SSO_FIELDS',predictor='fieldList',xor='listfields'"`
 	Sort       string   `kong:"short='s',help='Sort results by the <FieldName>',default='AccountId',env='AWS_SSO_FIELD_SORT',predictor='fieldList'"`
 	Reverse    bool     `kong:"help='Reverse sort results',env='AWS_SSO_FIELD_SORT_REVERSE'"`
-}
-
-// AfterApply list command doesnt require a valid SSO auth token
-func (l ListCmd) AfterApply(runCtx *RunContext) error {
-	runCtx.Auth = AUTH_SKIP
-	return nil
 }
 
 // Actually used in main.go, but definied here for locality
@@ -101,12 +97,7 @@ func (cc *ListCmd) Run(ctx *RunContext) error {
 
 // DefaultCmd has no args, and just prints the default fields and exits because
 // as of Kong 0.2.18 you can't have a default command which takes args
-type DefaultCmd struct{}
-
-func (d DefaultCmd) AfterApply(runCtx *RunContext) error {
-	runCtx.Auth = AUTH_SKIP
-	return nil
-}
+type DefaultCmd struct{ authSkip }
 
 func (cc *DefaultCmd) Run(ctx *RunContext) error {
 	s, err := ctx.Settings.GetSelectedSSO("")

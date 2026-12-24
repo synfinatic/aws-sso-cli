@@ -26,13 +26,7 @@ import (
 	"github.com/synfinatic/gotable"
 )
 
-type ListSSORolesCmd struct{}
-
-// AfterApply determines if SSO auth token is required
-func (l ListSSORolesCmd) AfterApply(runCtx *RunContext) error {
-	runCtx.Auth = AUTH_SKIP
-	return nil
-}
+type ListSSORolesCmd struct{ authSkip }
 
 func (cc *ListSSORolesCmd) Run(ctx *RunContext) error {
 	var err error

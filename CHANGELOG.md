@@ -11,6 +11,10 @@
 * Reject `--arn` combined with `--account`/`--role`, or `--profile` with any of them,
   instead of silently ignoring flags #1531
 
+### Changes
+
+* Declare command auth levels via embedded structs; requires `kong` v1.17.0
+
 ## [v2.4.1] -- 2026-11-10
 
 ### Bugs

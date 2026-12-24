@@ -19,6 +19,7 @@ package main
  */
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -59,5 +60,62 @@ func TestAfterApply(t *testing.T) {
 			require.NoError(t, tc.apply(rctx))
 			assert.Equal(t, tc.wantAuth, rctx.Auth)
 		})
+	}
+}
+
+// TestParsedCommandAuth parses each command with kong, rather than calling
+// AfterApply directly, to prove that kong really runs the hook.  Hooks promoted
+// from the embedded auth types are silently skipped by kong before v1.17.0.
+func TestParsedCommandAuth(t *testing.T) {
+	cases := []struct {
+		args     string
+		wantAuth CommandAuth
+	}{
+		{"", AUTH_SKIP}, // DefaultCmd
+		{"cache", AUTH_REQUIRED},
+		{"console", AUTH_REQUIRED},
+		{"credentials --profile foo", AUTH_REQUIRED},
+		{"ecs docker start", AUTH_SKIP},
+		{"ecs docker start --default foo", AUTH_REQUIRED},
+		{"ecs docker stop", AUTH_NO_CONFIG},
+		{"ecs docker write-secrets", AUTH_SKIP},
+		{"ecs list", AUTH_SKIP},
+		{"ecs load", AUTH_REQUIRED},
+		{"ecs profile", AUTH_SKIP},
+		{"ecs server", AUTH_SKIP},
+		{"ecs server --default foo", AUTH_REQUIRED},
+		{"ecs server --docker", AUTH_NO_CONFIG},
+		{"ecs unload", AUTH_NO_CONFIG},
+		{"eval", AUTH_REQUIRED},
+		{"eval --clear", AUTH_SKIP},
+		{"exec", AUTH_REQUIRED},
+		{"list", AUTH_SKIP},
+		{"list-sso-roles", AUTH_SKIP},
+		{"login", AUTH_SKIP},
+		{"logout", AUTH_SKIP},
+		{"process", AUTH_REQUIRED},
+		{"setup completions", AUTH_NO_CONFIG},
+		{"setup ecs auth", AUTH_SKIP},
+		{"setup ecs ssl", AUTH_SKIP},
+		{"setup profiles", AUTH_REQUIRED},
+		{"setup wizard", AUTH_SKIP},
+		{"tags", AUTH_SKIP},
+		{"time", AUTH_SKIP},
+	}
+
+	// version exits from its BeforeReset hook, so it never sets Auth
+	tested := map[string]bool{"version": true}
+	for _, tc := range cases {
+		t.Run("aws-sso "+tc.args, func(t *testing.T) {
+			ctx := &RunContext{Cli: &CLI{}, Auth: AUTH_UNKNOWN}
+			kctx, err := newParser(ctx).Parse(strings.Fields(tc.args))
+			require.NoError(t, err)
+			assert.Equal(t, tc.wantAuth, ctx.Auth)
+			tested[kctx.Selected().Path()] = true
+		})
+	}
+
+	for _, leaf := range newParser(&RunContext{Cli: &CLI{}}).Model.Leaves(false) {
+		assert.True(t, tested[leaf.Path()], "no auth test for command: %s", leaf.Path())
 	}
 }

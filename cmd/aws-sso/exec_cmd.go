@@ -31,6 +31,8 @@ import (
 )
 
 type ExecCmd struct {
+	authRequired
+
 	// AWS Params
 	Arn          string    `kong:"short='a',help='ARN of role to assume',roleenv='AWS_SSO_ROLE_ARN',roleselect,xor='arn-account,arn-role,profile-arn',predictor='arn'"`
 	AccountId    AccountID `kong:"name='account',short='A',help='AWS AccountID of role to assume',roleenv='AWS_SSO_ACCOUNT_ID',roleenvunless='AWS_SSO_ROLE_ARN',roleselect,xor='arn-account,profile-account',predictor='accountId'"`
@@ -43,12 +45,6 @@ type ExecCmd struct {
 	// Exec Params
 	Cmd  string   `kong:"arg,optional,name='command',help='Command to execute',env='SHELL'"`
 	Args []string `kong:"arg,optional,passthrough,name='args',help='Associated arguments for the command'"`
-}
-
-// AfterApply determines if SSO auth token is required
-func (e ExecCmd) AfterApply(runCtx *RunContext) error {
-	runCtx.Auth = AUTH_REQUIRED
-	return nil
 }
 
 func (cc *ExecCmd) Run(ctx *RunContext) error {

@@ -26,14 +26,10 @@ import (
 )
 
 type TagsCmd struct {
+	authSkip
+
 	AccountId AccountID `kong:"name='account',short='A',help='Filter results based on AWS AccountID'"`
 	Role      string    `kong:"short='R',help='Filter results based on AWS Role Name'"`
-}
-
-// AfterApply determines if SSO auth token is required
-func (t TagsCmd) AfterApply(runCtx *RunContext) error {
-	runCtx.Auth = AUTH_SKIP
-	return nil
 }
 
 func (cc *TagsCmd) Run(ctx *RunContext) error {
