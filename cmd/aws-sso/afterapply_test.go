@@ -107,6 +107,7 @@ func TestParsedCommandAuth(t *testing.T) {
 	tested := map[string]bool{"version": true}
 	for _, tc := range cases {
 		t.Run("aws-sso "+tc.args, func(t *testing.T) {
+			require.NotEqual(t, AUTH_UNKNOWN, tc.wantAuth, "command must declare an auth level")
 			ctx := &RunContext{Cli: &CLI{}, Auth: AUTH_UNKNOWN}
 			kctx, err := newParser(ctx).Parse(strings.Fields(tc.args))
 			require.NoError(t, err)
