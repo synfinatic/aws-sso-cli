@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -50,7 +50,7 @@
     
       <link rel="stylesheet" href="../css/asciinema-player.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1854,12 +1854,15 @@ what to do with the resulting URL from the <code>console</code> command.</p>
 <ul>
 <li><code>--prompt</code></li>
 <li><code>--profile</code></li>
-<li><code>--arn</code> (<code>$AWS_SSO_ROLE_ARN</code>)</li>
-<li><code>--account</code> (<code>$AWS_SSO_ACCOUNT_ID</code>) and <code>--role</code> (<code>$AWS_SSO_ROLE_NAME</code>)</li>
+<li><code>--arn</code></li>
+<li><code>--account</code> and <code>--role</code></li>
+<li><code>$AWS_SSO_ROLE_ARN</code>, or if it is unset <code>$AWS_SSO_ACCOUNT_ID</code> and <code>$AWS_SSO_ROLE_NAME</code>, but only
+  when none of <code>--profile</code>, <code>--arn</code>, <code>--account</code> or <code>--role</code> is given on the command line</li>
 <li><code>AWS_ACCESS_KEY_ID</code>, <code>AWS_SECRET_ACCESS_KEY</code>, and <code>AWS_SESSION_TOKEN</code> environment variables</li>
 <li><code>AWS_PROFILE</code> environment variable (works with both SSO and static profiles)</li>
 <li>Prompt user interactively</li>
 </ul>
+<p><code>--profile</code>, <code>--arn</code> and (<code>--account</code> and <code>--role</code>) are mutually exclusive.</p>
 <hr />
 <h3 id="credentials">credentials</h3>
 <p>Generate static credentials in the format for <a href="https://docs.aws.amazon.com/cli/v1/userguide/cli-configure-files.html#cli-configure-files-format">~/.aws/credentials</a>.</p>
@@ -1950,10 +1953,13 @@ commands.</p>
 <p>Priority is given to:</p>
 <ul>
 <li><code>--profile</code></li>
-<li><code>--arn</code> (<code>$AWS_SSO_ROLE_ARN</code>)</li>
-<li><code>--account</code> (<code>$AWS_SSO_ACCOUNT_ID</code>) and <code>--role</code> (<code>$AWS_SSO_ROLE_NAME</code>)</li>
+<li><code>--arn</code></li>
+<li><code>--account</code> and <code>--role</code></li>
+<li><code>$AWS_SSO_ROLE_ARN</code>, or if it is unset <code>$AWS_SSO_ACCOUNT_ID</code> and <code>$AWS_SSO_ROLE_NAME</code>, but only
+  when none of <code>--profile</code>, <code>--arn</code>, <code>--account</code> or <code>--role</code> is given on the command line</li>
 <li>Prompt user interactively</li>
 </ul>
+<p><code>--profile</code>, <code>--arn</code> and (<code>--account</code> and <code>--role</code>) are mutually exclusive.</p>
 <p>You can not run <code>exec</code> inside of another <code>exec</code> shell or anytime the <code>$AWS_PROFILE</code>,
 <code>$AWS_SECRET_ACCESS_KEY</code>, or <code>$AWS_ACCESS_KEY_ID</code> environment
 variables are set unless you pass in <code>--overwrite-env</code>.</p>

@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -50,7 +50,7 @@
     
       <link rel="stylesheet" href="../css/asciinema-player.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1534,7 +1534,10 @@ once read, so re-run this command before every <code>docker compose up</code>.</
 <li><code>--server</code> -- host:port of the ECS Server (default <code>localhost:4144</code>)</li>
 <li><code>--slotted</code> -- Load the IAM credentials into a unique slot using the ProfileName as the key</li>
 </ul>
-<p>You can provide <code>--profile</code> or <code>--arn</code> or (<code>--account</code> and <code>--role</code>) to specify the IAM role to load.</p>
+<p>You can provide <code>--profile</code> or <code>--arn</code> or (<code>--account</code> and <code>--role</code>) to specify the IAM role to load.
+These are mutually exclusive.
+If you give none of them, <code>$AWS_SSO_ROLE_ARN</code>, or if it is unset <code>$AWS_SSO_ACCOUNT_ID</code> and
+<code>$AWS_SSO_ROLE_NAME</code>, are used instead.</p>
 <p>If you do not specify <code>--slotted</code>, the role will be loaded into the default URL path at <code>/</code>.  If you
 would like to load multiple roles, specify <code>--slotted</code> and the role will be loaded into <code>/slot/&lt;profile name&gt;</code></p>
 <hr />
