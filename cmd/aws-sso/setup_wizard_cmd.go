@@ -36,14 +36,10 @@ import (
 var ranSetup = false
 
 type SetupWizardCmd struct {
+	authSkip
+
 	// 	AddSSO bool `kong:"help='Add a new AWS SSO instance'"`
 	Advanced bool `kong:"help='Enable advanced configuration'"`
-}
-
-// AfterApply determines if SSO auth token is required
-func (s SetupWizardCmd) AfterApply(runCtx *RunContext) error {
-	runCtx.Auth = AUTH_SKIP
-	return nil
 }
 
 func (cc *SetupWizardCmd) Run(ctx *RunContext) error {

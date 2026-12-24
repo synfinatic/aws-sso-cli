@@ -199,13 +199,9 @@ func (cc *EcsDockerStartCmd) Run(ctx *RunContext) error {
 }
 
 type EcsDockerWriteSecretsCmd struct {
-	DisableAuth bool `kong:"help='Do not include the HTTP Auth bearer token in the config file'"`
-}
+	authSkip
 
-// AfterApply determines if SSO auth token is required
-func (e EcsDockerWriteSecretsCmd) AfterApply(runCtx *RunContext) error {
-	runCtx.Auth = AUTH_SKIP
-	return nil
+	DisableAuth bool `kong:"help='Do not include the HTTP Auth bearer token in the config file'"`
 }
 
 // Run writes the security config file consumed by the `--docker` entrypoint
@@ -332,13 +328,9 @@ func loadProfileToEcsServer(ctx *RunContext, profileName, serverAddr string) err
 }
 
 type EcsDockerStopCmd struct {
-	Version string `kong:"help='ECS Server Version',default='latest'"`
-}
+	authNoConfig
 
-// AfterApply determines if SSO auth token is required
-func (e EcsDockerStopCmd) AfterApply(runCtx *RunContext) error {
-	runCtx.Auth = AUTH_NO_CONFIG
-	return nil
+	Version string `kong:"help='ECS Server Version',default='latest'"`
 }
 
 func (cc *EcsDockerStopCmd) Run(ctx *RunContext) error {

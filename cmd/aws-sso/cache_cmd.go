@@ -27,15 +27,11 @@ import (
 )
 
 type CacheCmd struct {
+	authRequired
+
 	NoConfigCheck bool `kong:"help='Disable automatic ~/.aws/config updates'"`
 	Silent        bool `kong:"help='Suppress role diff output'"`
 	Threads       int  `kong:"help='Override number of threads for talking to AWS',default=${DEFAULT_THREADS}"`
-}
-
-// AfterApply determines if SSO auth token is required
-func (c CacheCmd) AfterApply(runCtx *RunContext) error {
-	runCtx.Auth = AUTH_REQUIRED
-	return nil
 }
 
 func (cc *CacheCmd) Run(ctx *RunContext) error {

@@ -38,14 +38,10 @@ type SetupEcsCmd struct {
 }
 
 type EcsAuthCmd struct {
+	authSkip
+
 	BearerToken string `kong:"short=t,help='Bearer token value to use for ECS Server',xor='flag'"` // nolint:gosec
 	Delete      bool   `kong:"short=d,help='Delete the current bearer token',xor='flag'"`
-}
-
-// AfterApply determines if SSO auth token is required
-func (e EcsAuthCmd) AfterApply(runCtx *RunContext) error {
-	runCtx.Auth = AUTH_SKIP
-	return nil
 }
 
 func (cc *EcsAuthCmd) Run(ctx *RunContext) error {
@@ -71,16 +67,12 @@ func (cc *EcsAuthCmd) Run(ctx *RunContext) error {
 const EcsCaTrustDocsURL = "https://github.com/synfinatic/aws-sso-cli/blob/main/docs/ecs-server.md#trusting-the-ca"
 
 type EcsSSLCmd struct {
+	authSkip
+
 	Delete     bool `kong:"short=d,help='Delete the current SSL leaf cert/key',xor='flag'"`
 	DeleteCa   bool `kong:"help='Delete the local CA (requires the SSL cert to already be deleted)',xor='flag'"`
 	PrintCa    bool `kong:"help='Print the local self-signed CA certificate in PEM format',xor='flag'"`
 	SelfSigned bool `kong:"help='Generate (or reuse) a local CA and issue a new leaf certificate for the ECS Server',xor='flag'"`
-}
-
-// AfterApply determines if SSO auth token is required
-func (e EcsSSLCmd) AfterApply(runCtx *RunContext) error {
-	runCtx.Auth = AUTH_SKIP
-	return nil
 }
 
 func (cc *EcsSSLCmd) Run(ctx *RunContext) error {

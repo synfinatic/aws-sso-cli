@@ -34,6 +34,8 @@ import (
 )
 
 type EcsLoadCmd struct {
+	authRequired
+
 	// AWS Params
 	Arn        string    `kong:"short='a',help='ARN of role to load',roleenv='AWS_SSO_ROLE_ARN',roleselect,xor='arn-account,arn-role,profile-arn',predictor='arn'"`
 	AccountId  AccountID `kong:"name='account',short='A',help='AWS AccountID of role to load',roleenv='AWS_SSO_ACCOUNT_ID',roleenvunless='AWS_SSO_ROLE_ARN',roleselect,xor='arn-account,profile-account',predictor='accountId'"`
@@ -44,12 +46,6 @@ type EcsLoadCmd struct {
 	// Other params
 	Server  string `kong:"help='Endpoint of aws-sso ECS Server',env='AWS_SSO_ECS_SERVER',default='localhost:4144'"`
 	Slotted bool   `kong:"short='s',help='Load credentials in a unique slot using the ProfileName as the key'"`
-}
-
-// AfterApply determines if SSO auth token is required
-func (e EcsLoadCmd) AfterApply(runCtx *RunContext) error {
-	runCtx.Auth = AUTH_REQUIRED
-	return nil
 }
 
 func (cc *EcsLoadCmd) Run(ctx *RunContext) error {
@@ -66,13 +62,9 @@ func (cc *EcsLoadCmd) Run(ctx *RunContext) error {
 }
 
 type EcsProfileCmd struct {
-	Server string `kong:"help='URL endpoint of aws-sso ECS Server',env='AWS_SSO_ECS_SERVER',default='localhost:4144'"`
-}
+	authSkip
 
-// AfterApply determines if SSO auth token is required
-func (e EcsProfileCmd) AfterApply(runCtx *RunContext) error {
-	runCtx.Auth = AUTH_SKIP
-	return nil
+	Server string `kong:"help='URL endpoint of aws-sso ECS Server',env='AWS_SSO_ECS_SERVER',default='localhost:4144'"`
 }
 
 func (cc *EcsProfileCmd) Run(ctx *RunContext) error {
@@ -123,13 +115,9 @@ func ecsLoadCmd(ctx *RunContext, accountId int64, role string) error {
 }
 
 type EcsListCmd struct {
-	Server string `kong:"help='Endpoint of aws-sso ECS Server',env='AWS_SSO_ECS_SERVER',default='localhost:4144'"`
-}
+	authSkip
 
-// AfterApply determines if SSO auth token is required
-func (e EcsListCmd) AfterApply(runCtx *RunContext) error {
-	runCtx.Auth = AUTH_SKIP
-	return nil
+	Server string `kong:"help='Endpoint of aws-sso ECS Server',env='AWS_SSO_ECS_SERVER',default='localhost:4144'"`
 }
 
 func (cc *EcsListCmd) Run(ctx *RunContext) error {
@@ -148,14 +136,10 @@ func (cc *EcsListCmd) Run(ctx *RunContext) error {
 }
 
 type EcsUnloadCmd struct {
+	authNoConfig
+
 	Profile string `kong:"short='p',help='Slot of AWS Profile to unload',predictor='profile'"`
 	Server  string `kong:"help='Endpoint of aws-sso ECS Server',env='AWS_SSO_ECS_SERVER',default='localhost:4144'"`
-}
-
-// AfterApply determines if SSO auth token is required
-func (e EcsUnloadCmd) AfterApply(runCtx *RunContext) error {
-	runCtx.Auth = AUTH_NO_CONFIG
-	return nil
 }
 
 func (cc *EcsUnloadCmd) Run(ctx *RunContext) error {
