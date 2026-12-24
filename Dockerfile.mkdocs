@@ -1,3 +1,9 @@
-FROM squidfunk/mkdocs-material:9.7.7
-COPY docs/requirements.txt .
-RUN pip install -r requirements.txt
+# Python deps (mkdocs-material, mike, etc) are pinned in docs/requirements.txt
+# so local `make serve-docs` matches .github/workflows/update-mkdocs.yaml
+FROM python:3.11-slim
+COPY docs/requirements.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir -r /tmp/requirements.txt
+WORKDIR /docs
+EXPOSE 8000
+ENTRYPOINT ["mkdocs"]
+CMD ["serve", "--dev-addr=0.0.0.0:8000"]
