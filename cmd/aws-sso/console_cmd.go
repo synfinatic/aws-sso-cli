@@ -50,10 +50,10 @@ type ConsoleCmd struct {
 	STSRefresh bool   `kong:"help='Force refresh of STS Token Credentials'"`
 	UrlAction  string `kong:"short='u',help='How to handle URLs [clip|exec|open|print|printurl|granted-containers|open-url-in-container|ansi-osc52] (default: open)',predictor='urlAction'"`
 
-	Arn       string    `kong:"short='a',help='ARN of role to assume',roleenv='AWS_SSO_ROLE_ARN',predictor='arn'"`
-	AccountId AccountID `kong:"name='account',short='A',help='AWS AccountID of role to assume',roleenv='AWS_SSO_ACCOUNT_ID',predictor='accountId'"`
-	Role      string    `kong:"short='R',help='Name of AWS Role to assume',roleenv='AWS_SSO_ROLE_NAME',predictor='role'"`
-	Profile   string    `kong:"short='p',help='Name of AWS Profile to assume',predictor='profile'"`
+	Arn       string    `kong:"short='a',help='ARN of role to assume',roleenv='AWS_SSO_ROLE_ARN',roleselect,xor='arn-account,arn-role,profile-arn',predictor='arn'"`
+	AccountId AccountID `kong:"name='account',short='A',help='AWS AccountID of role to assume',roleenv='AWS_SSO_ACCOUNT_ID',roleenvunless='AWS_SSO_ROLE_ARN',roleselect,xor='arn-account,profile-account',predictor='accountId'"`
+	Role      string    `kong:"short='R',help='Name of AWS Role to assume',roleenv='AWS_SSO_ROLE_NAME',roleenvunless='AWS_SSO_ROLE_ARN',roleselect,xor='arn-role,profile-role',predictor='role'"`
+	Profile   string    `kong:"short='p',help='Name of AWS Profile to assume',predictor='profile',roleselect,xor='profile-arn,profile-account,profile-role'"`
 
 	AccessKeyId     string `kong:"env='AWS_ACCESS_KEY_ID',hidden"`
 	SecretAccessKey string `kong:"env='AWS_SECRET_ACCESS_KEY',hidden"`

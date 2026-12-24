@@ -314,10 +314,8 @@ func parseArgs(ctx *RunContext) sso.OverrideSettings {
 	return parseArgsFrom(ctx, os.Args[1:])
 }
 
-// parseArgsFrom is the testable core of parseArgs.
-func parseArgsFrom(ctx *RunContext, args []string) sso.OverrideSettings {
-	var err error
-
+// newParser builds the kong parser for ctx.Cli.
+func newParser(ctx *RunContext) *kong.Kong {
 	// need to pass in the variables for defaults
 	vars := kong.Vars{
 		"CONFIG_DIR":      config.ConfigDir(false),
@@ -339,10 +337,8 @@ func parseArgsFrom(ctx *RunContext, args []string) sso.OverrideSettings {
 		},
 	}
 
-	cli := ctx.Cli
-
-	parser := kong.Must(
-		cli,
+	return kong.Must(
+		ctx.Cli,
 		kong.Name("aws-sso"),
 		kong.Description("Securely manage temporary AWS API Credentials issued via AWS SSO"),
 		kong.ConfigureHelp(help),
@@ -351,6 +347,14 @@ func parseArgsFrom(ctx *RunContext, args []string) sso.OverrideSettings {
 		kong.Bind(ctx),
 		kong.Resolvers(roleEnvResolver()),
 	)
+}
+
+// parseArgsFrom is the testable core of parseArgs.
+func parseArgsFrom(ctx *RunContext, args []string) sso.OverrideSettings {
+	var err error
+
+	cli := ctx.Cli
+	parser := newParser(ctx)
 
 	p := predictor.NewPredictor(config.InsecureCacheFile(true), config.ConfigFile(true))
 

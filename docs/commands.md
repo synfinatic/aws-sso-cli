@@ -81,11 +81,13 @@ Priority is given to:
 * `--profile`
 * `--arn`
 * `--account` and `--role`
-* `$AWS_SSO_ROLE_ARN`, then `$AWS_SSO_ACCOUNT_ID` and `$AWS_SSO_ROLE_NAME`, but only when none
-  of `--profile`, `--arn`, `--account` or `--role` is given on the command line
+* `$AWS_SSO_ROLE_ARN`, or if it is unset `$AWS_SSO_ACCOUNT_ID` and `$AWS_SSO_ROLE_NAME`, but only
+  when none of `--profile`, `--arn`, `--account` or `--role` is given on the command line
 * `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_SESSION_TOKEN` environment variables
 * `AWS_PROFILE` environment variable (works with both SSO and static profiles)
 * Prompt user interactively
+
+`--profile`, `--arn` and (`--account` and `--role`) are mutually exclusive.
 
 ---
 
@@ -207,9 +209,11 @@ Priority is given to:
 * `--profile`
 * `--arn`
 * `--account` and `--role`
-* `$AWS_SSO_ROLE_ARN`, then `$AWS_SSO_ACCOUNT_ID` and `$AWS_SSO_ROLE_NAME`, but only when none
-  of `--profile`, `--arn`, `--account` or `--role` is given on the command line
+* `$AWS_SSO_ROLE_ARN`, or if it is unset `$AWS_SSO_ACCOUNT_ID` and `$AWS_SSO_ROLE_NAME`, but only
+  when none of `--profile`, `--arn`, `--account` or `--role` is given on the command line
 * Prompt user interactively
+
+`--profile`, `--arn` and (`--account` and `--role`) are mutually exclusive.
 
 You can not run `exec` inside of another `exec` shell or anytime the `$AWS_PROFILE`,
 `$AWS_SECRET_ACCESS_KEY`, or `$AWS_ACCESS_KEY_ID` environment
