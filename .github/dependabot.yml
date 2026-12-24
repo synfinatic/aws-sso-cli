@@ -21,3 +21,10 @@ updates:
       interval: "weekly"
     labels:
       - "no changelog"
+
+  - package-ecosystem: "pip"
+    directory: "/docs"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "no changelog"
