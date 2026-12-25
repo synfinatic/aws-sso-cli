@@ -9,9 +9,10 @@ import (
 type CredentialsCmd struct {
 	authRequired
 
-	File    string   `kong:"short='f',help='File to write credentials to (default: stdout)',predictor='allFiles',env='AWS_SHARED_CREDENTIALS_FILE'"`
-	Append  bool     `kong:"short='a',help='Append to the file instead of overwriting'"`
-	Profile []string `kong:"required,short='p',name='profile',help='List of profiles to write credentials for',predictor='profile'"`
+	File       string   `kong:"short='f',help='File to write credentials to (default: stdout)',predictor='allFiles',env='AWS_SHARED_CREDENTIALS_FILE'"`
+	Append     bool     `kong:"short='a',help='Append to the file instead of overwriting'"`
+	Profile    []string `kong:"required,short='p',name='profile',help='List of profiles to write credentials for',predictor='profile'"`
+	STSRefresh bool     `kong:"help='Force refresh of STS Token Credentials'"`
 }
 
 func (cc *CredentialsCmd) Run(ctx *RunContext) error {
@@ -25,7 +26,7 @@ func (cc *CredentialsCmd) Run(ctx *RunContext) error {
 			return err
 		}
 
-		pCreds := GetRoleCredentials(ctx, AwsSSO, ctx.Cli.Console.STSRefresh, roleFlat.AccountId, roleFlat.RoleName)
+		pCreds := GetRoleCredentials(ctx, AwsSSO, ctx.Cli.Credentials.STSRefresh, roleFlat.AccountId, roleFlat.RoleName)
 
 		creds = append(creds, awsconfig.ProfileCredentials{
 			Profile:         profile,

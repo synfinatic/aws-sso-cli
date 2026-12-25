@@ -10,6 +10,7 @@
   `$AWS_SSO_ROLE_ARN` is set (e.g. after `eval`) #1525
 * Reject `--arn` combined with `--account`/`--role`, or `--profile` with any of them,
   instead of silently ignoring flags #1531
+* Add the documented `--sts-refresh` flag to `credentials`, which failed with `unknown flag`
 
 ### Changes
 

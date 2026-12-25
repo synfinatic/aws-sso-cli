@@ -23,9 +23,11 @@ package main
 import (
 	"os"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"github.com/synfinatic/aws-sso-cli/internal/awsmock"
 )
 
 // TestE2ECredentials verifies that CredentialsCmd.Run writes AWS credentials in
@@ -55,4 +57,36 @@ func TestE2ECredentials(t *testing.T) {
 		"credentials file should contain the secret access key")
 	assert.Contains(t, content, "TOKENTEST12345",
 		"credentials file should contain the session token")
+}
+
+// TestE2ECredentialsSTSRefresh verifies that --sts-refresh replaces the STS
+// credentials cached in the SecureStore.
+func TestE2ECredentialsSTSRefresh(t *testing.T) {
+	setup := newE2ESetup(t)
+	preAuth(t, setup)
+	populateCache(t, setup)
+
+	outFile := setup.TempDir + "/credentials"
+	credentials := func(accessKeyID string, flags ...string) string {
+		setup.Server.SSO.QueueGetRoleCredentials(awsmock.GetRoleCredentialsResponse{
+			RoleCredentials: awsmock.RoleCredentials{
+				AccessKeyID: accessKeyID,
+				Expiration:  time.Now().Add(1 * time.Hour).UnixMilli(),
+			},
+		})
+
+		ctx := newRunContext(setup, AUTH_REQUIRED)
+		args := []string{"credentials", "-p", "123456789012:ReadOnly", "-f", outFile}
+		_, err := newParser(ctx).Parse(append(args, flags...))
+		require.NoError(t, err)
+		require.NoError(t, ctx.Cli.Credentials.Run(ctx))
+
+		data, err := os.ReadFile(outFile)
+		require.NoError(t, err)
+		return string(data)
+	}
+
+	assert.Contains(t, credentials("AKIDFIRST"), "AKIDFIRST")
+	assert.Contains(t, credentials("AKIDSECOND", "--sts-refresh"), "AKIDSECOND")
+	assert.Contains(t, credentials("AKIDTHIRD"), "AKIDSECOND")
 }
