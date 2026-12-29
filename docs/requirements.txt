@@ -2,5 +2,5 @@ mkdocs==1.6.1
 mkdocs-asciinema==0.0.1
 mkdocs-material==9.8.3
 pillow==13.0.0
-cairosvg==2.9.0
+cairosvg==2.9.1
 mike==2.2.0
